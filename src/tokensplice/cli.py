@@ -11,7 +11,14 @@ from contextlib import nullcontext
 from typing import BinaryIO
 
 from . import ENCODINGS, EncodingError, Stream, __version__
-from ._core import DEFAULT_ENCODING, DEFAULT_LIMIT, check_size, get_encoder, validate_limit
+from ._core import (
+    DEFAULT_ENCODING,
+    DEFAULT_LIMIT,
+    check_size,
+    get_encoder,
+    ordinary_count,
+    validate_limit,
+)
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -53,8 +60,12 @@ def _run(source: BinaryIO, args: argparse.Namespace) -> None:
             return
         text = f.read(args.max_chars + 1)
         check_size(len(text), args.max_chars)
-        ids = get_encoder(args.encoding).encode_ordinary(text)
-        print(len(ids) if args.command == "count" else json.dumps(ids))
+        enc = get_encoder(args.encoding)
+        print(
+            ordinary_count(enc, text)
+            if args.command == "count"
+            else json.dumps(enc.encode_ordinary(text))
+        )
     finally:
         f.detach()
 

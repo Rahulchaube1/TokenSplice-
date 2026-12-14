@@ -1,0 +1,30 @@
+{
+  "sessions": 256,
+  "tokensplice": "0.4.0",
+  "python": "3.12.14",
+  "machine": "x86_64",
+  "platform": "Linux",
+  "modes": {
+    "stream": {
+      "rss_before_bytes": 101146624,
+      "rss_after_bytes": 101171200,
+      "retained_chars": 9984,
+      "logical_chars": 9010944,
+      "total_tokens": 2150912
+    },
+    "count_only": {
+      "rss_before_bytes": 101220352,
+      "rss_after_bytes": 107446272,
+      "retained_chars": 9010944,
+      "logical_chars": 9010944,
+      "total_tokens": 2150912
+    },
+    "editable": {
+      "rss_before_bytes": 102146048,
+      "rss_after_bytes": 118427648,
+      "retained_chars": 9010944,
+      "logical_chars": 9010944,
+      "total_tokens": 2150912
+    }
+  }
+}

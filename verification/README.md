@@ -1,5 +1,12 @@
 # Release validation
 
+## 0.4.0 evidence
+
+- [demos.json](demos.json) contains the captured terminal output, including all 46 turns of the verified public history. [Reproduction guide](../docs/demos.md)
+- [candidates.json](candidates.json) records every timed sample, decisions and Python allocation peaks. [sessions.json](sessions.json) reports Linux process memory across 256 independent sessions. [Method and limitations](../docs/workloads.md)
+- [trillions-0.4.json](trillions-0.4.json) repeats the full occurrence comparison. See [the original method](../docs/trillions.md).
+- [GitHub Actions](https://github.com/Rahulchaube1/TokenSplice-/actions/workflows/check.yml) runs the cross-platform suite, offline example checks, packaging and SDK integration checks. The provider responses are simulated. No production billing data is used.
+
 ## 0.3.0 shared-prompt check
 
 [trillions.json](trillions.json) records a full run of [benchmarks/trillions.py](../benchmarks/trillions.py) against the installed 0.3.0 wheel. It compares the contents and token IDs of every block occurrence in the edited snapshot with precomputed references. The [experiment notes](../docs/trillions.md) describe how repetition affects the result. The default CI run uses the small configuration and compares it with one full upstream encode.

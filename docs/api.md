@@ -1,6 +1,6 @@
 # API reference
 
-Import from `tokensplice`. All text inputs use Unicode scalar values. Lone surrogates are rejected. All positions and limits are in Python characters, with half-open ranges. They differ from byte offsets, grapheme cluster positions, JavaScript UTF-16 offsets and token positions.
+Import from `tokensplice`. All text inputs use Unicode scalar values. Lone surrogates are rejected. Text offsets and character limits use Python characters. ID ranges and budgets use tokens. All ranges are half-open. They differ from byte offsets, grapheme cluster positions, JavaScript UTF-16 offsets and token positions.
 
 ## Shared settings
 
@@ -11,14 +11,34 @@ Import from `tokensplice`. All text inputs use Unicode scalar values. Lone surro
 | `block_size` | `512` | Positive integer. Target minimum size of new blocks except the last in a rebuilt region |
 | `keep_ids` | `True` | Store compact ID buffers with editable text |
 
-`count(text, *, encoding=..., max_chars=...)` returns an integer after one full ordinary encode. The encoding is loaded lazily and retained per process. A one-shot call still allocates temporary token IDs.
+`count(text, *, encoding=..., max_chars=..., allowed_special=())` counts ordinary text by default. Pass a collection such as `{"<|endoftext|>"}` only for markers that should be interpreted as control tokens. Unknown markers in the allowlist are rejected. Other spellings stay ordinary. The setting applies only to this one-shot call. `Prompt`, `Stream` and the CLI always use ordinary text.
+
+Both local encodings load lazily. Ordinary counts on inputs of 256 characters or more read the byte size of the pinned Rust tokenizer's uint32 buffer. This avoids creating Python integers for every ID. Native tokenization still allocates working memory.
+
+## Budget
+
+`Budget(limit, reserve=0)` sets a token limit and a fixed allowance for output or other overhead. Both are nonnegative integers and reserve cannot exceed limit. Every method returns a `BudgetResult` with `source`, `input_tokens`, `remaining` and `fits`. Remaining equals limit minus reserve minus input tokens. Exactly zero fits. Call `result.require()` to raise ValueError on a negative remainder.
+
+| Method | Counting source |
+| --- | --- |
+| `check(input_tokens)` | An existing integer count, including `stream.count_with(suffix)` |
+| `text(tokenizer, text, add_special_tokens=True, **options)` | A supplied tokenizer's `encode` method returning a flat ID list, tuple or Encoding with `.ids` |
+| `chat(tokenizer, messages, add_generation_prompt=True, **options)` | The supplied tokenizer's `apply_chat_template`, including its own role markers |
+| `anthropic(client, **request)` | Synchronous `client.messages.count_tokens` |
+| `gemini(client, **request)` | Synchronous `client.models.count_tokens` |
+| `openai(client, **request)` | Synchronous `client.responses.input_tokens.count` |
+
+Local tokenizer adapters use the full input. Pass a trusted tokenizer with truncation and padding disabled. The chat path requires one conversation and forces tokenized output with no tensors. Pass tools and template settings exactly as in generation. For the three explicit client methods, the SDK sends your data to its configured endpoint. Errors propagate. There is no fallback estimate. [Integration examples and limitations](integrations.md) cover usage, client setup and privacy.
 
 ## Stream
 
-Create `Stream.start(*, encoding=..., max_chars=...)`. Call `s = s.append(fragment)` with decoded strings. A byte stream needs a UTF-8 incremental decoder so chunks ending mid-character wait for their remaining bytes. Every returned count is complete for the text received so far. There is no final flush.
+Create `Stream.start(*, encoding=..., max_chars=..., max_pending_chars=None)`. Call `s = s.append(fragment)` with decoded strings. A byte stream needs a UTF-8 incremental decoder so chunks ending mid-character wait for their remaining bytes. Every returned count is complete for the text received so far. There is no final flush.
 
 - `len(s)` is the total number of characters observed. `s.count` is the ordinary-token count. `s.pending_chars` is the length of the suffix retained for future updates.
 - `s.encoding` and `s.max_chars` expose the settings. The prefix is discarded. Keep your source separately if you need to export IDs, edit or verify the whole string.
+
+- `s.count_with(suffix)` counts a possible continuation without retaining it or modifying `s`. It rechecks the unfinished text with the suffix and enforces `max_chars` on their total including the sealed prefix.
+- `max_pending_chars` caps the length of the text retained after each append. If a safe cut cannot satisfy the cap, append raises ValueError and the original stream remains usable. The default is unlimited within `max_chars`. The cap does not constrain temporary working memory, the size of the candidate passed to `count_with`, the vocabulary or other sessions.
 
 ## Prompt
 
@@ -49,7 +69,7 @@ Read `count`, `text`, `encoding`, `max_chars`, `block_size`, `keep_ids`, `block_
 
 Choose `max_chars` deliberately. Increasing the limit does not reserve memory. Repeating text without safe boundaries can create an enormous single block. Only scale up a template after checking that joining two copies does not require expensive repair. Unrelated documents still require storage for their contents.
 
-Use `slice` and `id_slice` for small reads. Avoid `.text`, `.ids()`, `.verify()` and full exports for large shared snapshots. These operations expand the entire logical document. Use `replace` for large deletions because `replace_with_patch` compares the IDs in the old and new regions. Even when blocks are shared, iterating all `boundaries()` visits every occurrence.
+Use `slice` and `id_slice` for small reads. Avoid `.text`, `.ids()`, `.verify()` and full exports for large shared snapshots. These operations expand the entire logical document. A patch reads matching IDs from the edges of the deleted region and materializes the new region. A large replacement can still create a large patch. Even when blocks are shared, iterating all `boundaries()` visits every occurrence.
 
 ## TokenPatch
 

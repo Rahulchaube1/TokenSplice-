@@ -1,5 +1,13 @@
 # Changes
 
+## 0.4.0 • 14 December 2026
+
+- Added `Stream.count_with` for candidate continuations and `max_pending_chars` for explicit per-stream retention limits.
+- Added `Budget` and `BudgetResult` for local counts, Hugging Face tokenizers and chat templates, plus explicit SDK count calls for Anthropic, Gemini and OpenAI Responses.
+- Added an optional special-token allowlist to one-shot `count`. Incremental APIs retain ordinary-text semantics.
+- Read packed Rust token buffers for longer inputs. Large deletion patches no longer expand the removed ID range into a list.
+- Added a real agent replay, terminal demo gallery, 64-candidate benchmark, process memory measurements and a new full scale-test run.
+
 ## 0.3.0 • 14 December 2026
 
 - Added `Prompt.concat` to join indexed text and `Prompt.repeat` to reuse repeated sections. Both repair uncertain token boundaries and preserve immutable snapshots.

@@ -13,8 +13,10 @@ from ._core import (
     CUT,
     DEFAULT_ENCODING,
     DEFAULT_LIMIT,
+    _buffer,
     check_size,
     get_encoder,
+    ordinary_count,
     validate,
     validate_limit,
     validate_range,
@@ -65,16 +67,27 @@ def _packed_ids(tree: Tree) -> list[int]:
 
 def _trim(old: Tree, new: Tree, offset: int, old_count: int) -> TokenPatch:
     """Drop identical leading/trailing IDs from the two rebuilt regions."""
-    before, after = _packed_ids(old), _packed_ids(new)
-    i = 0
-    common = min(len(before), len(after))
-    while i < common and before[i] == after[i]:
+
+    # A huge deletion can cover many shared subtrees. Read at most as many
+    # IDs from either edge as there are in the newly encoded region.
+    def edge(reverse: bool) -> Iterator[int]:
+        for block in leaves(old, reverse=reverse):
+            assert block.packed is not None
+            view = memoryview(block.packed).cast("I")
+            yield from reversed(view) if reverse else view
+
+    after = _packed_ids(new)
+    previous = old.count if old else 0
+    common = min(previous, len(after))
+    i = j = 0
+    leading = edge(False)
+    while i < common and next(leading) == after[i]:
         i += 1
-    j = 0
-    while j < common - i and before[-j - 1] == after[-j - 1]:
+    trailing = edge(True)
+    while j < common - i and next(trailing) == after[-j - 1]:
         j += 1
     return TokenPatch(
-        offset + i, offset + len(before) - j, tuple(after[i : len(after) - j]), old_count
+        offset + i, offset + previous - j, tuple(after[i : len(after) - j]), old_count
     )
 
 
@@ -118,9 +131,14 @@ class Prompt:
             match = CUT.search(text, pos) if pos < len(text) else None
             stop = match.end() if match else len(text)
             chunk = text[start:stop]
-            ids = self._enc.encode_ordinary(chunk)
-            packed = array("I", ids).tobytes() if self.keep_ids else None
-            blocks.append(Leaf(chunk, len(ids), packed))
+            if self.keep_ids:
+                if len(chunk) >= 256:
+                    packed = _buffer(self._enc, chunk).tobytes()
+                else:
+                    packed = array("I", self._enc.encode_ordinary(chunk)).tobytes()
+                blocks.append(Leaf(chunk, len(packed) // 4, packed))
+            else:
+                blocks.append(Leaf(chunk, ordinary_count(self._enc, chunk), None))
             start = stop
         return build(blocks)
 

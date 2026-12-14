@@ -7,6 +7,7 @@ import gzip
 import json
 import re
 import zlib
+from collections.abc import Collection
 from functools import lru_cache
 from hashlib import sha256
 from importlib.resources import files
@@ -104,9 +105,39 @@ def get_encoder(name: str) -> tiktoken.Encoding:
         return _load(name)
 
 
-def count(text: str, *, encoding: str = DEFAULT_ENCODING, max_chars: int = DEFAULT_LIMIT) -> int:
-    """Return an ordinary-token count without building a persistent document."""
+def _buffer(enc: tiktoken.Encoding, text: str) -> memoryview:
+    # Same native entry point as tiktoken 0.14.0's encode_to_numpy, without
+    # importing NumPy. Consume only bytes and nbytes, never the exported shape.
+    view = memoryview(enc._core_bpe.encode_to_tiktoken_buffer(text, set()))
+    if view.itemsize != 4 or view.nbytes % 4:
+        raise EncodingError("unexpected token buffer format")
+    return view
+
+
+def ordinary_count(enc: tiktoken.Encoding, text: str) -> int:
+    """Avoid constructing a Python integer list for long inputs."""
+    if len(text) < 256:
+        return len(enc.encode_ordinary(text))
+    return _buffer(enc, text).nbytes // 4
+
+
+def count(
+    text: str,
+    *,
+    encoding: str = DEFAULT_ENCODING,
+    max_chars: int = DEFAULT_LIMIT,
+    allowed_special: Collection[str] = (),
+) -> int:
+    """Count once. Only explicitly selected special spellings are interpreted."""
     validate_limit(max_chars)
     validate(text)
     check_size(len(text), max_chars)
-    return len(get_encoder(encoding).encode_ordinary(text))
+    enc = get_encoder(encoding)
+    if isinstance(allowed_special, (str, bytes)):
+        raise TypeError("allowed_special must be a collection of token spellings")
+    allowed = set(allowed_special)
+    if not allowed:
+        return ordinary_count(enc, text)
+    if not allowed <= enc.special_tokens_set:
+        raise ValueError("unknown special token for this encoding")
+    return len(enc.encode(text, allowed_special=allowed, disallowed_special=()))

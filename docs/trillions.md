@@ -27,6 +27,10 @@ In the middle report, the program replaces `Summarize` with `Extract action item
 
 On Linux x86-64 with Python 3.12.14 and `tiktoken` 0.14.0, this run took **281.48 seconds**. Page and reference preparation took 22.57 seconds, assembly with header checks took 17.28 seconds and the full comparison took 241.62 seconds. The edit including the patch took 0.237 ms in this run. The full scan used four worker processes. Other tests ran on the same machine during part of the scan.
 
+### Repeat run on 0.4.0
+
+The [0.4.0 run](../verification/trillions-0.4.json) finished in 277.70 seconds with zero mismatches. The input fingerprints, counts, full traversal totals, patch position and inserted IDs matched the 0.3.0 result. Both times are single observations under changing system load.
+
 ## What the check covers
 
 1. A separately configured upstream `tiktoken` encoder tokenizes each distinct page and every header. It also encodes adjacent page pairs and checks the text at both edges of each header. The [boundary rule](design.md) allows separate reference results to be joined here. Arbitrary strings cannot safely be split this way.

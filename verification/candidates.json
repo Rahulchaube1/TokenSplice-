@@ -1,0 +1,77 @@
+{
+  "tokensplice": "0.4.0",
+  "tiktoken": "0.14.0",
+  "platform": "Linux",
+  "machine": "x86_64",
+  "python": "3.12.14",
+  "encoding": "o200k_base",
+  "files": [
+    "_tree.py",
+    "prompt.py",
+    "stream.py",
+    "_core.py",
+    "budget.py",
+    "cli.py"
+  ],
+  "prefix_sha256": "8172dff6d85d8dabebfe9035979c785d4cd2496437dc87db32b15ebd805520f3",
+  "prefix_chars": 35184,
+  "budget": 8909,
+  "reserve": 192,
+  "max_pending_chars": 128,
+  "cases": [
+    {
+      "candidates": 1,
+      "fits": 1,
+      "samples_ms": {
+        "full": [
+          15.9777,
+          4.7308,
+          3.3104,
+          4.6448,
+          3.2247
+        ],
+        "shared": [
+          17.4066,
+          6.2809,
+          3.7065,
+          3.0244,
+          3.6542
+        ]
+      },
+      "median_ms": {
+        "full": 4.6448,
+        "shared": 3.7065
+      }
+    },
+    {
+      "candidates": 64,
+      "fits": 34,
+      "samples_ms": {
+        "full": [
+          423.8529,
+          422.6681,
+          460.4459,
+          305.7737,
+          226.644
+        ],
+        "shared": [
+          8.5679,
+          11.4999,
+          21.284,
+          8.8907,
+          7.8389
+        ]
+      },
+      "median_ms": {
+        "full": 422.6681,
+        "shared": 8.8907
+      }
+    }
+  ],
+  "python_heap_peak_bytes": {
+    "characters": 1000000,
+    "tokens": 238717,
+    "list_count": 8450492,
+    "count": 764
+  }
+}
