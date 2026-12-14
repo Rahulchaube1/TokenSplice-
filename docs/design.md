@@ -14,6 +14,14 @@ The sequence is an immutable AVL tree with text blocks as leaves. Internal nodes
 
 For B blocks and R rebuilt characters, one explicit edit uses O(log B) navigation and path rebuilding plus the cost of scanning and tokenizing R. Replacing a large region can also reclaim old nodes. Count access takes O(1). Full-string sync can scan all characters. Full ID export is linear in the number of IDs and blocks. Patching avoids exporting all IDs but changing the length in a Python list may move all later items. A long unsupported run may require rebuilding the entire input. No worst-case bound on tokenizer runtime is claimed.
 
+## Reusing a section many times
+
+A subtree can occur at several positions. Each parent adds the character, token and block counts of its two children, even when both children reference the same object. No copy has a mutable parent pointer. Replacing a word in a repeated passage creates a new path for just that occurrence. The original passage and its other occurrences remain intact.
+
+Concatenating snapshots with a safe cut needs two edge lookups and an AVL join. Otherwise the two edge leaves are rebuilt together. The outer edges of that pair still have the same witness characters as before. Repetition uses at most two joins per bit in the copy count. When every seam is safe, those joins require no additional tokenization. The compact representation depends on reusing indexed sections explicitly. TokenSplice does not automatically deduplicate a large string passed to `from_text`.
+
+Token reads descend by the token totals on each branch, independent of the character offsets. A small requested interval skips entire subtrees, including runs of many identical pages. If IDs are available, only the requested part of each packed array is expanded. Count-only snapshots must tokenize the intersecting leaves again.
+
 ## Trust and testing
 
 - Pinned checksums cover both the decompressed vocabulary data and the encoding metadata. The loader never changes the upstream registry or global cache environment. Both encoder objects may occupy process memory if your application loads TokenSplice and native tiktoken separately.

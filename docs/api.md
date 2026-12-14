@@ -27,16 +27,29 @@ Create `Prompt.from_text(text="", *, encoding=..., block_size=..., keep_ids=...,
 | Method | Result |
 | --- | --- |
 | `append(text)` | A new snapshot with an added suffix |
+| `concat(other)` | Join two prompts with the same encoding and ID storage mode. The left prompt supplies the length limit and target block size |
+| `repeat(copies)` | Join this snapshot to itself the requested number of times. Zero copies produce an empty prompt |
 | `replace(start, stop, text)` | Replace a range, insert at equal offsets, or delete using an empty replacement |
 | `replace_many(edits)` | Apply an iterable of `Edit(start, stop, text)` objects in original coordinates. Disjoint ranges may touch. Shared starts are rejected |
 | `sync(text)` | Compare to a new full string and rebuild a region containing the changes. Separated changes may require rebuilding the intervening text |
 | `replace_with_patch(start, stop, text)` | A pair of the updated Prompt and TokenPatch. Requires `keep_ids=True` |
 | `slice(start, stop)` | The indicated text without materializing the entire document |
+| `id_slice(start, stop)` | Read a half-open range in **token** coordinates. Returns a list and only re-encodes touched blocks if IDs were discarded |
 | `ids()` | An independent list. If IDs were not kept, re-encodes the entire document |
 | `boundaries()` | An iterator over block ends in characters. The last boundary is the total length for a nonempty prompt |
 | `verify()` | Check count against a fresh encode of stored text. Also compare all IDs when kept |
 
 Read `count`, `text`, `encoding`, `max_chars`, `block_size`, `keep_ids`, `block_count` and `reencoded_chars` as properties. The last field reports characters reprocessed by the most recent update, including neighbors. It excludes later calls to `ids()` and `verify()`. Use `len(p)` for character length.
+
+### Working with shared sections
+
+`concat` checks the boundary between both inputs. When it cannot prove that the tokens stay independent, it tokenizes the last left block and first right block together. This is why joining `"hel"` and `"lo"` can produce a single token. Joining `"end"` and `" next"` reuses both sets of tokens unchanged.
+
+`repeat` uses successive doublings and concatenations. Its `reencoded_chars` sums the work of those joins, including repeated repairs. A nonnegative integer number of copies is required. Both operations check the result against the left snapshot's `max_chars` and Python's `sys.maxsize` before assembly. Use 64-bit Python for trillion-scale offsets.
+
+Choose `max_chars` deliberately. Increasing the limit does not reserve memory. Repeating text without safe boundaries can create an enormous single block. Only scale up a template after checking that joining two copies does not require expensive repair. Unrelated documents still require storage for their contents.
+
+Use `slice` and `id_slice` for small reads. Avoid `.text`, `.ids()`, `.verify()` and full exports for large shared snapshots. These operations expand the entire logical document. Use `replace` for large deletions because `replace_with_patch` compares the IDs in the old and new regions. Even when blocks are shared, iterating all `boundaries()` visits every occurrence.
 
 ## TokenPatch
 

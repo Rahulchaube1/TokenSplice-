@@ -30,3 +30,4 @@ jobs:
       - run: python -m build
       - run: twine check --strict dist/*
       - run: python benchmarks/fuzz.py
+      - run: python benchmarks/trillions.py

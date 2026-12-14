@@ -1,5 +1,11 @@
 # Release validation
 
+## 0.3.0 shared-prompt check
+
+[trillions.json](trillions.json) records a full run of [benchmarks/trillions.py](../benchmarks/trillions.py) against the installed 0.3.0 wheel. It compares the contents and token IDs of every block occurrence in the edited snapshot with precomputed references. The [experiment notes](../docs/trillions.md) describe how repetition affects the result. The default CI run uses the small configuration and compares it with one full upstream encode.
+
+## 0.2.0 baseline
+
 The original 0.2.0 wheel was installed into separate Linux x86-64 environments using Python 3.12.14 and 3.13.5. Both ran the complete pytest suite. The 3.12 report measures statement coverage in the installed library. It cannot guarantee correct behavior for every input or environment. For current checks, see the repository Actions tab.
 
 - **pytest312.txt** and **pytest313.txt** contain the test summaries. Installation paths are shortened.

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from array import array
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
@@ -18,7 +19,7 @@ from ._core import (
     validate_limit,
     validate_range,
 )
-from ._tree import Leaf, Tree, build, join, leaves, locate, read, split
+from ._tree import Branch, Leaf, Tree, build, join, leaves, locate, read, split
 
 
 @dataclass(frozen=True, slots=True)
@@ -165,6 +166,69 @@ class Prompt:
         if not self.keep_ids:
             return self._enc.encode_ordinary(self.text)
         return _packed_ids(self._root)
+
+    def id_slice(self, start: int, stop: int) -> list[int]:
+        """Read a token interval. Count-only snapshots encode just the touched blocks."""
+        validate_range(start, stop, self.count)
+        result: list[int] = []
+
+        def visit(root: Tree, lo: int, hi: int) -> None:
+            if lo == hi or root is None:
+                return
+            if isinstance(root, Branch):
+                border = root.left.count
+                if lo < border:
+                    visit(root.left, lo, min(hi, border))
+                if hi > border:
+                    visit(root.right, max(0, lo - border), hi - border)
+            elif root.packed is None:
+                result.extend(self._enc.encode_ordinary(root.text)[lo:hi])
+            else:
+                result.extend(memoryview(root.packed).cast("I")[lo:hi])
+
+        visit(self._root, start, stop)
+        return result
+
+    def concat(self, other: Prompt) -> Prompt:
+        """Join two snapshots, preserving the left limit and block size target."""
+        if not isinstance(other, Prompt):
+            raise TypeError("concat expects a Prompt")
+        if self.encoding != other.encoding or self.keep_ids != other.keep_ids:
+            raise ValueError("encoding and keep_ids must match")
+        check_size(len(self) + len(other), min(self.max_chars, sys.maxsize))
+        a, b = self._root, other._root
+        if a is None or b is None:
+            return self._snapshot(join(a, b), 0)
+
+        # Earlier cuts retain both witnesses. Only the new seam needs proof.
+        pos, last = locate(a, a.chars - 1)
+        _, first = locate(b, 0)
+        if CUT.match(last.text[-1] + first.text[0]):
+            return self._snapshot(join(a, b), 0)
+        left, _ = split(a, pos)
+        _, right = split(b, first.chars)
+        seam = last.text + first.text
+        return self._snapshot(join(join(left, self._encode(seam)), right), len(seam))
+
+    def repeat(self, copies: int) -> Prompt:
+        """Concatenate copies by doubling. Only safe seams guarantee compact sharing."""
+        if type(copies) is not int or copies < 0:
+            raise ValueError("copies must be a nonnegative integer")
+        check_size(len(self) * copies, min(self.max_chars, sys.maxsize))
+        result = self._snapshot(None, 0)
+        if not self._root:
+            return result
+        unit = self
+        work = 0
+        while copies:
+            if copies & 1:
+                result = result.concat(unit)
+                work += result.reencoded_chars
+            copies >>= 1
+            if copies:
+                unit = unit.concat(unit)
+                work += unit.reencoded_chars
+        return self._snapshot(result._root, work)
 
     def _region(self, start: int, stop: int) -> tuple[int, int]:
         # Retain both witness characters of each cut outside the region.

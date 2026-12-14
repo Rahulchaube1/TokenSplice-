@@ -1,5 +1,11 @@
 # Changes
 
+## 0.3.0 • 14 December 2026
+
+- Added `Prompt.concat` to join indexed text and `Prompt.repeat` to reuse repeated sections. Both repair uncertain token boundaries and preserve immutable snapshots.
+- Added `Prompt.id_slice` for token ranges without exporting the entire prompt.
+- Added a reproducible [shared-prompt stress test](docs/trillions.md) and regression tests covering trillion-scale offsets with both encodings. The default two-million-character limit remains in place.
+
 ## 0.2.0 • 14 December 2026
 
 - The wheel includes checked data for two encodings. Tokenization no longer requires a first-run download or changes to the global tiktoken cache.

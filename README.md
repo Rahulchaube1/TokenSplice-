@@ -22,9 +22,13 @@
 
 TokenSplice is a Python library for **incremental token counting and editing** with [tiktoken](https://github.com/openai/tiktoken). Keep a running count as text streams in, try different versions of a prompt, or update a list of token IDs after an edit. Both supported vocabularies ship with the library, so it runs offline after installation.
 
-[![Animated example showing an edit inside a 1.5-million-character prompt. Replacing Summarize with Translate re-encodes 514 characters. All 330,000 token IDs match a full encode.](docs/assets/edit-demo.gif)](examples/demo.py)
+[![An edit inside a shared 10.066 trillion character prompt re-encodes 60 characters. The full comparison checks every occurrence against reference text and token IDs.](docs/assets/trillions.gif)](docs/trillions.md)
 
-In this [reproducible demo](examples/demo.py), one word changes in the middle of a synthetic prompt. TokenSplice re-encodes **514 of 1,500,000 characters**. The example separately runs a full encode to verify every ID.
+**One prompt, 10,066,434,663,340 logical characters.** Changing the instruction in report 50,001 re-encoded **60 characters**. The validation pass compared every character and all **2,280,676,806,541 token IDs** in the edited snapshot with reusable reference results.
+
+The test deliberately repeats 1,024 synthetic pages across 100,001 reports. TokenSplice initially encoded 71,508,908 characters and shared the rest. This measures local editing and verification. It makes no claim about unique 10 TB inputs or a model’s context window.
+
+[How the test works](docs/trillions.md) · [Run it yourself](benchmarks/trillions.py) · [Measured results](verification/trillions.json)
 
 ## Quickstart
 
@@ -64,6 +68,10 @@ assert revised.text == "Translate this report."
 print(candidate.count, candidate.reencoded_chars)
 ```
 
+[![Animated example showing an edit inside a 1.5-million-character prompt. Replacing Summarize with Translate re-encodes 514 characters. All 330,000 token IDs match a full encode.](docs/assets/edit-demo.gif)](examples/demo.py)
+
+In this [reproducible demo](examples/demo.py), one word changes in the middle of a synthetic prompt. TokenSplice re-encodes **514 of 1,500,000 characters**. The example separately runs a full encode to verify every ID.
+
 ### Keep an ID buffer current
 
 If your application already holds the token IDs, apply a small slice update instead of exporting the full list again.
@@ -82,6 +90,27 @@ assert q.verify()
 
 Text edits use Python character offsets. Patches use **token offsets**. Both ranges exclude the stop position. Apply a patch once to its original buffer. TokenSplice checks the length, so applications that handle concurrent edits must also track document revisions.
 
+### Reuse an indexed section
+
+Use `concat` to join indexed prompts and `repeat` for repeated sections. TokenSplice checks the join and repairs the edge blocks if tokens could cross it.
+
+```python
+from tokensplice import Prompt
+
+unit = Prompt.from_text(" sample", max_chars=11_000_000_000_000)
+prompt = unit.repeat(1_500_000_000_000)
+assert len(prompt) == 10_500_000_000_000
+assert prompt.reencoded_chars == 0
+
+at = len(prompt) // 2
+edited = prompt.replace(at + 1, at + 7, "result")
+assert edited.slice(at, at + 7) == " result"
+assert prompt.slice(at, at + 7) == " sample"
+print(edited.id_slice(edited.count - 3, edited.count))
+```
+
+This example needs 64-bit Python. The leading space makes each join safe for reuse. Only raise `max_chars` deliberately. Use small reads on shared prompts because `.text`, `.ids()` and `.verify()` would expand the whole input in memory.
+
 ### Choose an interface
 
 | What you have | Use | What it keeps |
@@ -97,7 +126,7 @@ See [the API reference](docs/api.md) for input limits, atomic edits, recovery an
 
 ## Performance
 
-We replayed **570 turns from 16 public coding-agent histories** on one CPU, including the first turn of each history. The table compares total local tokenization time with a fresh `tiktoken.encode_ordinary` call on each complete prompt.
+With TokenSplice 0.2.0, we replayed **570 turns from 16 public coding-agent histories** on one CPU, including the first turn of each history. The table compares total local tokenization time with a fresh `tiktoken.encode_ordinary` call on each complete prompt.
 
 | Operation | o200k_base | Speedup | cl100k_base | Speedup |
 | --- | ---: | ---: | ---: | ---: |
@@ -120,6 +149,7 @@ git clone https://github.com/Rahulchaube1/TokenSplice-.git
 cd TokenSplice-
 python -m pip install .
 python examples/demo.py
+python benchmarks/trillions.py
 python examples/quickstart.py
 tokensplice count README.md
 tokensplice stream --chunk-size 256 README.md

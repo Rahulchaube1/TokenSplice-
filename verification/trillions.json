@@ -1,0 +1,43 @@
+{
+  "kind": "shared synthetic ASCII prompt, full occurrence comparison after edit",
+  "python": "3.12.14",
+  "system": "Linux",
+  "machine": "x86_64",
+  "tokensplice": "0.3.0",
+  "tiktoken": "0.14.0",
+  "encoding": "o200k_base",
+  "workers": 4,
+  "records": 100001,
+  "distinct_pages": 1024,
+  "chars_per_page": 65536,
+  "page_copies_per_record": 1536,
+  "original_headers_sha256": "3ced9462c8dae201e1dbe1b303ef6a6359b6c5cbec2ac0bbd6f4d79449bf8b60",
+  "distinct_pages_in_order_sha256": "a6a1b508c22f7dd31051f5a360a5e47660e22247b869b119fd7589281f029743",
+  "original_chars": 10066434663340,
+  "original_tokens": 2280676806540,
+  "original_chars_encoded_by_tokensplice": 71508908,
+  "edit": {
+    "record_zero_based": 50000,
+    "character_start": 5033167000017,
+    "before": "Summarize",
+    "after": "Extract action items from",
+    "reencoded_chars": 60,
+    "patch_start": 1140327000006,
+    "removed_ids": 3,
+    "inserted_ids": [
+      39239,
+      3736,
+      4732,
+      591
+    ],
+    "seconds_single_edit_including_patch": 0.0002365000000281725
+  },
+  "edited_chars_compared": 10066434663356,
+  "edited_ids_compared": 2280676806541,
+  "blocks_visited": 153701537,
+  "mismatches": 0,
+  "seconds_pages_and_reference": 22.571168454000144,
+  "seconds_assembly_and_reference": 17.28438514499976,
+  "seconds_full_comparison": 241.62154907900003,
+  "seconds_total": 281.47752760899994
+}
