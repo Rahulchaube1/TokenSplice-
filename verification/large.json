@@ -1,0 +1,29 @@
+{
+  "python": "3.13.5",
+  "encoding": "o200k_base",
+  "characters": 1500000,
+  "blocks": 2913,
+  "atomic_edits": 500,
+  "batch_verified": true,
+  "parallel_insert_positions": [
+    0,
+    1,
+    510,
+    511,
+    512,
+    749999,
+    1499999,
+    1500000
+  ],
+  "chars_reencoded": [
+    515,
+    515,
+    515,
+    515,
+    515,
+    516,
+    322,
+    322
+  ],
+  "patches_verified": 8
+}

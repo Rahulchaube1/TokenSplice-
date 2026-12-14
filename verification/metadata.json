@@ -1,0 +1,108 @@
+{
+  "python": "3.12.14",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "tokensplice": "0.2.0",
+  "tiktoken": "0.14.0",
+  "reps": 3,
+  "pinned": [
+    2
+  ],
+  "traces": [
+    {
+      "offset": 0,
+      "problem": "AnalogJ__lexicon-336",
+      "turns": 46,
+      "sha256": "2368adc2c019d7b24f4583e51e96828f465e91f47fa94ef3aa7962f73d989bed"
+    },
+    {
+      "offset": 5000,
+      "problem": "asottile__yesqa-44",
+      "turns": 12,
+      "sha256": "e734192f9b60ea6a8d5b2f00a392fa20b097e89451672dc96f852e7ef6e62ebd"
+    },
+    {
+      "offset": 10000,
+      "problem": "corteva__rioxarray-307",
+      "turns": 50,
+      "sha256": "9a499cd9f0721c46db9f137be50896737c0d3f6d1b344d9fdcc9c54049780b67"
+    },
+    {
+      "offset": 15000,
+      "problem": "pypa__auditwheel-300",
+      "turns": 9,
+      "sha256": "344d9e6ff7953b8b11b4be5780c4d9c59d08bb0c9f6c785a28fe771ea7c6e6d4"
+    },
+    {
+      "offset": 20000,
+      "problem": "postlund__pyatv-978",
+      "turns": 9,
+      "sha256": "ef6405b4d7e3fdaa4a8b3521c54d76f985c7a44bc359955afa55b27f57a1ff59"
+    },
+    {
+      "offset": 25000,
+      "problem": "osrf__rocker-23",
+      "turns": 12,
+      "sha256": "b3960ac4daedf1110c84d1b31f07f983471d694a1b485e9ba3232cd6f61fc6e8"
+    },
+    {
+      "offset": 30000,
+      "problem": "asottile__all-repos-322",
+      "turns": 220,
+      "sha256": "fe415f5aced510cad0de08673c542a3f67a5d95fa6668fb7b4750c59efcdaa23"
+    },
+    {
+      "offset": 35000,
+      "problem": "pydantic__pydantic-2519",
+      "turns": 6,
+      "sha256": "741cc50e9d51c14027ddc43e8b7ffe5d90c671fbd757727e7c452fcccdb1d2bf"
+    },
+    {
+      "offset": 40000,
+      "problem": "Parquery__icontract-137",
+      "turns": 6,
+      "sha256": "7aad023422b7d6475d45b76fe1c06db3113e7713dcd72d3a9458506e477d2338"
+    },
+    {
+      "offset": 45000,
+      "problem": "uncscode__particula-208",
+      "turns": 18,
+      "sha256": "05b09ca635f95ac32b278e812ab3ed9af3714b2bef772dc51da816df5d698e46"
+    },
+    {
+      "offset": 50000,
+      "problem": "ebroecker__canmatrix-481",
+      "turns": 34,
+      "sha256": "6220c9e656324e7f5df55c6ca4063b9206774967c85784795cd0f2f117c33760"
+    },
+    {
+      "offset": 55000,
+      "problem": "cunla__fakeredis-py-102",
+      "turns": 8,
+      "sha256": "ca72acbf7bb85c3405a15dcbd3bdac5c314276ca79ea13a65fb040572cd11428"
+    },
+    {
+      "offset": 60000,
+      "problem": "iterative__dvc-8882",
+      "turns": 60,
+      "sha256": "6f2230401d7a04333d6c03b2766a39cd92b6bc9934d5e386a1ca607a49453c15"
+    },
+    {
+      "offset": 65000,
+      "problem": "iterative__dvc-3992",
+      "turns": 28,
+      "sha256": "8e00747b1fba6dbff0c73e62c2db5c75f01f822255677676baf82e34c271d188"
+    },
+    {
+      "offset": 70000,
+      "problem": "agronholm__anyio-666",
+      "turns": 32,
+      "sha256": "f7d472b29d964fefd671fdf337967152831eb27bc1107f260577685777135476"
+    },
+    {
+      "offset": 75000,
+      "problem": "iterative__dvc-2353",
+      "turns": 20,
+      "sha256": "512393e003110968ae4f7364e9ae060d9ed0cbb029cdd48b8f4744b84fae838f"
+    }
+  ]
+}

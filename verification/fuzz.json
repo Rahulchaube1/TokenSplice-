@@ -1,0 +1,16 @@
+[
+  {
+    "encoding": "cl100k_base",
+    "seed": 20261214,
+    "edit_id_checks": 50000,
+    "stream_count_checks": 50000,
+    "mismatches": 0
+  },
+  {
+    "encoding": "o200k_base",
+    "seed": 20261214,
+    "edit_id_checks": 50000,
+    "stream_count_checks": 50000,
+    "mismatches": 0
+  }
+]

@@ -1,0 +1,8 @@
+The two bundled BPE vocabulary tables and patterns originate in OpenAI tiktoken.
+See OPENAI-LICENSE.txt. The rank files are reconstructed from the published
+tiktoken@1.0.22 npm encoders (dqbd/tiktoken, see BINDINGS-LICENSE.txt) and
+verified byte-for-byte by SHA-256 against tiktoken 0.14.0 openai_public.py.
+The decompressed tables contain 100256 and 199998 ordinary tokens respectively.
+See tools/bundle.py for the reproducible data preparation procedure.
+https://github.com/openai/tiktoken
+https://github.com/dqbd/tiktoken
