@@ -3,7 +3,7 @@
 import json
 
 import anthropic
-import httpx
+import httpx2
 import openai
 from google import genai
 from google.genai import types
@@ -39,18 +39,18 @@ def check_clients(budget):
         assert "hello" in str(json.loads(request.content))
         if path.endswith("/messages/count_tokens"):
             seen.append("anthropic")
-            return httpx.Response(200, json={"input_tokens": 11})
+            return httpx2.Response(200, json={"input_tokens": 11})
         if path.endswith(":countTokens"):
             seen.append("gemini")
-            return httpx.Response(200, json={"totalTokens": 12})
+            return httpx2.Response(200, json={"totalTokens": 12})
         if path.endswith("/responses/input_tokens"):
             seen.append("openai")
-            return httpx.Response(
+            return httpx2.Response(
                 200, json={"object": "response.input_tokens", "input_tokens": 13}
             )
         raise AssertionError(f"Unexpected path {path}")
 
-    with httpx.Client(transport=httpx.MockTransport(respond)) as http:
+    with httpx2.Client(transport=httpx2.MockTransport(respond)) as http:
         claude = anthropic.Anthropic(api_key="offline", http_client=http)
         result = budget.anthropic(
             claude, model="claude-sonnet-4-5", messages=[{"role": "user", "content": "hello"}]

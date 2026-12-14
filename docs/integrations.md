@@ -86,6 +86,6 @@ Provider counts are preflight information. Actual usage, caching discounts and t
 [Adapter checks](../benchmarks/sdk_check.py) build a local Hugging Face tokenizer with a small Jinja template. They also run the official clients against simulated HTTP responses. These checks exercise request construction and response handling. They do not validate every model revision, call production APIs or establish invoice accuracy.
 
 ```bash
-python -m pip install . "transformers>=4.48,<5" "jinja2>=3.1" anthropic google-genai openai
+python -m pip install . -r benchmarks/requirements-sdk.txt
 python benchmarks/sdk_check.py
 ```
